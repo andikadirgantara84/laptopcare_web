@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Login | {{ brand_name }}{% endblock %}
+{% block guest_content %}
+<div class="login-page">
+  <div class="login-aside">
+    <div class="login-copy">
+      <div class="badge" style="border-color:rgba(255,255,255,.16);color:white;">Secure Access</div>
+      <h2>LaptopCare System Access</h2>
+      <p>Platform diagnosis terintegrasi untuk identifikasi kerusakan, rekomendasi perbaikan, dan estimasi biaya secara real-time.</p>
+    </div>
+  </div>
+  <div class="login-panel">
+    <div class="card login-card">
+      <div class="topbar" style="margin-bottom:18px;">
+        <div>
+          <h2 style="margin:0;">Login</h2>
+          <p style="margin:8px 0 0;color:var(--muted)">Akses sistem diagnosis pintar untuk mendeteksi kerusakan laptop secara cepat, akurat, dan efisien.</p>
+        </div>
+        <button type="button" class="btn theme-toggle" data-theme-toggle>◐</button>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" class="form-grid">
+        <div class="form-group">
+          <label>Email</label>
+          <input class="input" type="email" name="email" placeholder="nama@email.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input class="input" type="password" name="password" placeholder="••••••••" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Login</button>
+      </form>
+      <p style="margin:18px 0 0;color:var(--muted)">Belum punya akun? <a href="{{ url_for('register') }}" style="color:var(--primary);font-weight:700;">Daftar di sini</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

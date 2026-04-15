@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ brand_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% if current_user %}
+  <div class="page-shell">
+    <aside class="sidebar surface">
+      <div class="brand">
+        <div class="brand-logo">LC</div>
+        <div>
+          <strong>{{ brand_name }}</strong>
+          <small>{{ tagline }}</small>
+        </div>
+      </div>
+
+      <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span>Dashboard</span><span>→</span></a>
+      <a class="nav-link {% if request.endpoint == 'laptops' %}active{% endif %}" href="{{ url_for('laptops') }}"><span>Data Laptop</span><span>→</span></a>
+      <a class="nav-link {% if request.endpoint == 'diagnose' %}active{% endif %}" href="{{ url_for('diagnose') }}"><span>Diagnosa</span><span>→</span></a>
+      <a class="nav-link {% if request.endpoint == 'history' %}active{% endif %}" href="{{ url_for('history') }}"><span>Riwayat</span><span>→</span></a>
+      <a class="nav-link {% if request.endpoint == 'payments' %}active{% endif %}" href="{{ url_for('payments') }}"><span>Pembayaran</span><span>→</span></a>
+      <a class="nav-link {% if request.endpoint == 'chatbox' %}active{% endif %}" href="{{ url_for('chatbox') }}"><span>Chatbox</span><span>→</span></a>
+      {% if current_user.role == 'admin' %}
+      <a class="nav-link {% if request.endpoint == 'users' or request.endpoint == 'edit_user' %}active{% endif %}" href="{{ url_for('users') }}"><span>Users</span><span>→</span></a>
+      <a class="nav-link {% if request.endpoint == 'knowledge' %}active{% endif %}" href="{{ url_for('knowledge') }}"><span>Knowledge Base</span><span>→</span></a>
+      {% endif %}
+
+      <div style="margin-top:22px" class="card">
+        <div class="badge primary">{{ current_user.role|upper }}</div>
+        <h3 style="margin:12px 0 4px">{{ current_user.name }}</h3>
+        <p style="margin:0;color:var(--muted)">{{ current_user.email }}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+          <button type="button" class="btn theme-toggle" data-theme-toggle>◐</button>
+          <a class="btn btn-soft" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="btn mobile-nav-toggle" type="button" data-mobile-nav>☰</button>
+          <div>
+            <div class="badge">Sistem Pakar Diagnosa Laptop</div>
+            <h2 style="margin:10px 0 0;">{% block page_title %}{{ brand_name }}{% endblock %}</h2>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          {% block page_actions %}{% endblock %}
+        </div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+      <div class="footer">© {{ current_year }} {{ brand_name }}. Modern, responsive, and user-friendly.</div>
+    </main>
+  </div>
+  {% else %}
+  {% block guest_content %}{% endblock %}
+  {% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

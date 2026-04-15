@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Data Laptop | {{ brand_name }}{% endblock %}
+{% block page_title %}Data Laptop{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">Tambah Laptop</h3>
+    <form method="post" enctype="multipart/form-data" class="form-grid">
+      <div class="form-grid cols-2">
+        <div class="form-group"><label>Brand</label><input class="input" type="text" name="brand" required></div>
+        <div class="form-group"><label>Model</label><input class="input" type="text" name="model" required></div>
+        <div class="form-group"><label>Serial Number</label><input class="input" type="text" name="serial_number"></div>
+        <div class="form-group"><label>Foto Laptop</label><input class="input" type="file" name="photo"></div>
+      </div>
+      <div class="form-group"><label>Catatan</label><textarea class="textarea" name="notes" placeholder="Kondisi unit, keluhan awal, atau catatan tambahan"></textarea></div>
+      <button class="btn btn-primary" type="submit">Simpan Data</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Daftar Laptop</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Brand</th><th>Model</th><th>Serial</th><th>Catatan</th></tr></thead>
+        <tbody>
+          {% for item in laptops %}
+          <tr>
+            <td>{{ item.brand }}</td>
+            <td>{{ item.model }}</td>
+            <td>{{ item.serial_number or '-' }}</td>
+            <td>{{ item.notes or '-' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4"><div class="empty-state">Belum ada data laptop.</div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

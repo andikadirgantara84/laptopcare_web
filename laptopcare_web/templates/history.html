@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Riwayat Diagnosa | {{ brand_name }}{% endblock %}
+{% block page_title %}Riwayat Diagnosa{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Queue</th><th>Kerusakan</th><th>Confidence</th><th>Gejala</th><th>Tanggal</th></tr>
+      </thead>
+      <tbody>
+        {% for item in diagnoses %}
+        <tr>
+          <td>{{ item.queue_number }}</td>
+          <td>{{ item.top_damage_name }}</td>
+          <td>{{ item.confidence }}%</td>
+          <td>{{ item.symptom_codes }}</td>
+          <td>{{ item.created_at.strftime('%d-%m-%Y %H:%M') if item.created_at else '-' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5"><div class="empty-state">Belum ada riwayat diagnosa.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Pembayaran | {{ brand_name }}{% endblock %}
+{% block page_title %}Pembayaran{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">Daftar Pembayaran</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Amount</th><th>Status</th><th>Method</th><th>Reference</th></tr></thead>
+        <tbody>
+          {% for item in payments %}
+          <tr>
+            <td>#{{ item.id }}</td>
+            <td>Rp {{ '{:,.0f}'.format(item.amount).replace(',', '.') }}</td>
+            <td><span class="badge {% if item.status == 'paid' %}success{% else %}warning{% endif %}">{{ item.status }}</span></td>
+            <td>{{ item.method or '-' }}</td>
+            <td>{{ item.reference or '-' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5"><div class="empty-state">Belum ada pembayaran.</div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Update Pembayaran</h3>
+    <form method="post" class="form-grid">
+      <div class="form-group">
+        <label>Pilih Payment</label>
+        <select class="select" name="payment_id" required>
+          <option value="">-- pilih payment --</option>
+          {% for item in payments %}
+          <option value="{{ item.id }}">#{{ item.id }} - Rp {{ '{:,.0f}'.format(item.amount).replace(',', '.') }} - {{ item.status }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-grid cols-2">
+        <div class="form-group">
+          <label>Status</label>
+          <select class="select" name="status">
+            <option value="paid">paid</option>
+            <option value="pending">pending</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Method</label>
+          <input class="input" type="text" name="method" placeholder="transfer / cash / qris">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Reference</label>
+        <input class="input" type="text" name="reference" placeholder="Nomor referensi transaksi">
+      </div>
+      <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

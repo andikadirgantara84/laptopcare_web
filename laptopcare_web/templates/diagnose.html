@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Diagnosa | {{ brand_name }}{% endblock %}
+{% block page_title %}Diagnosa Kerusakan{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">Form Diagnosa</h3>
+
+    {% if ai_detected %}
+    <div class="alert alert-success" style="margin-bottom:16px;">
+      Gejala terdeteksi dari file: {{ ai_detected|join(', ') }}
+    </div>
+    <div class="alert alert-info" style="margin-bottom:16px;">
+      Catatan: gejala dari file hanya ditampilkan sebagai hasil deteksi, tidak otomatis dicentang agar hasil diagnosis berikutnya tidak tercampur dengan hasil sebelumnya.
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="form-grid" id="diagnoseForm">
+      <div class="form-group">
+        <label>Pilih Laptop</label>
+        <select class="select" name="laptop_id" required>
+          <option value="">-- pilih laptop --</option>
+          {% for item in laptops %}
+          <option value="{{ item.id }}" {% if selected_laptop_id and item.id == selected_laptop_id %}selected{% endif %}>{{ item.brand }} {{ item.model }}{% if item.serial_number %} • {{ item.serial_number }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      {% if selected_laptop_id %}
+      <div class="alert alert-info" style="margin-top:-8px;margin-bottom:0;">
+        Pilihan laptop terakhir tetap disimpan untuk memudahkan diagnosis berikutnya.
+      </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label>Pilih Gejala</label>
+        <div class="check-grid">
+          {% for symptom in symptoms %}
+          <label class="check-item">
+            <input type="checkbox" name="symptoms" value="{{ symptom.code }}">
+            <span><strong>{{ symptom.code }}</strong><br>{{ symptom.name }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-grid cols-2">
+        <div class="form-group">
+          <label>Tipe Upload</label>
+          <select class="select" name="upload_type">
+            <option value="csv">CSV</option>
+            <option value="image">Image / Screenshot</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Upload File</label>
+          <input class="input" type="file" name="symptom_file" accept=".csv,image/*">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" type="submit">Proses Diagnosa</button>
+    </form>
+  </div>
+
+  <div class="card" id="diagnoseResultCard">
+    <h3 style="margin-top:0;">Hasil Diagnosa</h3>
+
+    {% if result %}
+      <div class="result-item" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <h4 style="margin:0;">Hasil Utama: {{ result.top.damage_name }}</h4>
+          <span class="badge primary">{{ result.queue }}</span>
+        </div>
+        <p style="color:var(--muted)">{{ result.top.solution }}</p>
+        <div class="progress"><span style="width: {{ result.top.confidence }}%"></span></div>
+        <p style="margin:10px 0 0;"><strong>Confidence:</strong> {{ result.top.confidence }}%</p>
+        <p style="margin:8px 0 0;"><strong>Estimasi Biaya:</strong> Rp {{ '{:,.0f}'.format(result.top.estimated_cost).replace(',', '.') }}</p>
+      </div>
+
+      <div class="result-list">
+        {% for item in result.all %}
+        <div class="result-item">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <strong>{{ item.damage_code }} - {{ item.damage_name }}</strong>
+            <span class="badge warning">{{ item.confidence }}%</span>
+          </div>
+          <p style="color:var(--muted)">{{ item.solution }}</p>
+          <div class="progress"><span style="width: {{ item.confidence }}%"></span></div>
+          <p style="margin-top:10px;"><strong>Gejala cocok:</strong> {{ item.matched_symptoms|join(', ') }}</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if ocr_text %}
+      <div class="card" id="ocrResultBox" style="margin-top:16px;padding:16px;">
+        <strong>Hasil OCR</strong>
+        <p style="white-space:pre-wrap;color:var(--muted)">{{ ocr_text }}</p>
+      </div>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">Pilih laptop, gejala, atau upload file lalu klik proses diagnosa.</div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.getElementById("diagnoseForm");
+  const resultCard = document.getElementById("diagnoseResultCard");
+
+  if (!form || !resultCard) return;
+
+  form.addEventListener("submit", function () {
+    resultCard.style.opacity = "0.45";
+    resultCard.style.pointerEvents = "none";
+
+    const oldContent = resultCard.querySelectorAll(".result-item, .empty-state, #ocrResultBox");
+    oldContent.forEach(function (el) {
+      el.style.display = "none";
+    });
+
+    const loading = document.createElement("div");
+    loading.className = "empty-state";
+    loading.id = "diagnoseLoadingState";
+    loading.textContent = "Sedang memproses diagnosis terbaru...";
+    resultCard.appendChild(loading);
+  });
+});
+</script>
+{% endblock %}

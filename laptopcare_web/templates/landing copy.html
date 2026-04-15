@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ brand_name }} | Landing{% endblock %}
+{% block guest_content %}
+<section class="container" style="padding:28px 0 40px;">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">LC</div>
+      <div>
+        <strong>{{ brand_name }}</strong>
+        <small>{{ tagline }}</small>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="btn theme-toggle" data-theme-toggle>◐</button>
+      <a class="btn" href="{{ url_for('login') }}">Login</a>
+      <a class="btn btn-primary" href="{{ url_for('register') }}">Daftar</a>
+    </div>
+  </div>
+
+  <section class="hero card">
+    <div>
+      <div class="badge primary">AI-assisted diagnosis • OCR • Responsive UI</div>
+      <h1>Website sistem pakar diagnosa laptop yang modern, rapi, dan mudah dipakai.</h1>
+      <p>
+        Platform ini mengikuti struktur aplikasi Flask yang sudah ada, dengan alur landing, login, dashboard, input laptop,
+        diagnosa gejala, riwayat, pembayaran, chatbox, hingga knowledge base admin.
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;">
+        <a class="btn btn-primary" href="{{ url_for('login') }}">Masuk Sekarang</a>
+        <a class="btn btn-soft" href="{{ url_for('register') }}">Buat Akun</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="{{ url_for('static', filename='media/login-laptop.gif') }}" alt="LaptopCare visual">
+    </div>
+  </section>
+
+  <section class="grid grid-3" style="margin-top:20px;">
+    <div class="card"><h3>Diagnosis Cepat & Akurat</h3><p style="color:var(--muted)">Sistem pakar berbasis rule dan AI membantu mendeteksi kerusakan laptop secara cepat dan lebih akurat tanpa perlu analisa manual yang rumit.</p></div>
+    <div class="card"><h3>Deteksi Otomatis dari File</h3><p style="color:var(--muted)">Upload CSV atau gambar (OCR) untuk mendeteksi gejala secara otomatis, mempermudah proses diagnosis tanpa input satu per satu.</p></div>
+    <div class="card"><h3>Solusi & Estimasi Biaya</h3><p style="color:var(--muted)">Setiap hasil diagnosis dilengkapi solusi perbaikan dan estimasi biaya, membantu pengguna mengambil keputusan dengan lebih cepat.
+</section>
+{% endblock %}

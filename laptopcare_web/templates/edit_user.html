@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Edit User | {{ brand_name }}{% endblock %}
+{% block page_title %}Edit User{% endblock %}
+{% block content %}
+<div class="card" style="max-width:900px;">
+  <form method="post" class="form-grid cols-2">
+    <div class="form-group"><label>Nama</label><input class="input" type="text" name="name" value="{{ user.name }}" required></div>
+    <div class="form-group"><label>Email</label><input class="input" type="email" name="email" value="{{ user.email }}" required></div>
+    <div class="form-group"><label>Telepon</label><input class="input" type="text" name="phone" value="{{ user.phone or '' }}"></div>
+    <div class="form-group"><label>Role</label>
+      <select class="select" name="role">
+        <option value="user" {% if user.role == 'user' %}selected{% endif %}>user</option>
+        <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>admin</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Level</label>
+      <select class="select" name="level">
+        <option value="bronze" {% if user.level == 'bronze' %}selected{% endif %}>bronze</option>
+        <option value="silver" {% if user.level == 'silver' %}selected{% endif %}>silver</option>
+        <option value="gold" {% if user.level == 'gold' %}selected{% endif %}>gold</option>
+        <option value="platinum" {% if user.level == 'platinum' %}selected{% endif %}>platinum</option>
+      </select>
+    </div>
+    <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" type="submit">Update User</button>
+      <a class="btn" href="{{ url_for('users') }}">Kembali</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | {{ brand_name }}{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_actions %}
+<a class="btn btn-soft" href="{{ url_for('diagnose') }}">Mulai Diagnosa</a>
+<a class="btn btn-primary" href="{{ url_for('laptops') }}">Tambah Laptop</a>
+{% endblock %}
+{% block content %}
+<div class="grid grid-4">
+  <div class="card kpi"><div class="label">Total Visitor/Login</div><div class="value">{{ stats.visitors }}</div></div>
+  <div class="card kpi"><div class="label">Total User</div><div class="value">{{ stats.users }}</div></div>
+  <div class="card kpi"><div class="label">Total Diagnosa</div><div class="value">{{ stats.diagnoses }}</div></div>
+  <div class="card kpi"><div class="label">Pendapatan</div><div class="value">Rp {{ '{:,.0f}'.format(stats.revenue).replace(',', '.') }}</div></div>
+</div>
+
+<div class="grid grid-2" style="margin-top:20px;">
+  <div class="card chart-box">
+    <div class="topbar" style="margin-bottom:14px;">
+      <div><h3 style="margin:0;">Trend Visitor</h3><p style="margin:6px 0 0;color:var(--muted)">Ringkasan aktivitas 7 data terakhir.</p></div>
+      <div class="badge primary">Laptop Anda: {{ stats.own_laptops }}</div>
+    </div>
+    <div style="height:320px;"><canvas data-chart-labels='{{ chart_labels|tojson }}' data-chart-values='{{ chart_values|tojson }}'></canvas></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Antrian Terbaru</h3>
+    {% if queue_waiting %}
+    <div class="result-list">
+      {% for item in queue_waiting %}
+      <div class="result-item">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <strong>{{ item.queue_number }}</strong>
+          <span class="badge warning">{{ item.top_damage_code }}</span>
+        </div>
+        <p style="margin:8px 0 0;color:var(--muted)">{{ item.top_damage_name }} • {{ item.confidence }}%</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="empty-state">Belum ada data antrian.</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:20px;">
+  <div class="card">
+    <h3 style="margin-top:0;">Diagnosa Terbaru</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Queue</th><th>Kerusakan</th><th>Confidence</th><th>Tanggal</th></tr></thead>
+        <tbody>
+          {% for item in recent_diagnoses %}
+          <tr>
+            <td>{{ item.queue_number }}</td>
+            <td>{{ item.top_damage_name }}</td>
+            <td>{{ item.confidence }}%</td>
+            <td>{{ item.created_at.strftime('%d-%m-%Y %H:%M') if item.created_at else '-' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4"><div class="empty-state">Belum ada diagnosa.</div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Akses Cepat</h3>
+    <div class="grid">
+      <a class="nav-link active" href="{{ url_for('laptops') }}"><span>Kelola Data Laptop</span><span>→</span></a>
+      <a class="nav-link active" href="{{ url_for('diagnose') }}"><span>Input Gejala & Diagnosa</span><span>→</span></a>
+      <a class="nav-link active" href="{{ url_for('history') }}"><span>Lihat Riwayat Diagnosa</span><span>→</span></a>
+      <a class="nav-link active" href="{{ url_for('payments') }}"><span>Kelola Pembayaran</span><span>→</span></a>
+      {% if current_user.role == 'admin' %}
+      <a class="nav-link active" href="{{ url_for('users') }}"><span>Manajemen User</span><span>→</span></a>
+      <a class="nav-link active" href="{{ url_for('knowledge') }}"><span>Knowledge Base</span><span>→</span></a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
